@@ -1,0 +1,64 @@
+<dialog #dialog class="paper" aria-labelledby="site-form-title">
+  <form (submit)="send($event)">
+    <h2 id="site-form-title">{{ editing() ? 'Editar site' : 'Cadastrar site' }}</h2>
+
+    <div class="field">
+      <label for="site-name">Nome da casa</label>
+      <input id="site-name" autocomplete="off" [formField]="fields.name" />
+    </div>
+
+    <div class="field">
+      <label for="site-url">Endereço</label>
+      <input
+        id="site-url"
+        inputmode="url"
+        autocomplete="url"
+        autocapitalize="none"
+        spellcheck="false"
+        aria-describedby="site-url-hint"
+        [formField]="fields.url"
+      />
+      <p id="site-url-hint" class="hint">
+        @if (moving()) {
+          Trocar o endereço encerra a queda aberta e recomeça a vigia.
+        } @else {
+          Precisa abrir na internet, com http ou https. Endereço de rede interna é recusado.
+        }
+      </p>
+    </div>
+
+    <fieldset class="field">
+      <legend>Consultar a cada</legend>
+      <div class="intervals">
+        @for (option of intervals; track option.value) {
+          <label>
+            <input type="radio" [value]="option.value" [formField]="fields.interval" />
+            <span>{{ option.label }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="site-text">Texto que precisa aparecer na página (opcional)</label>
+      <input
+        id="site-text"
+        autocomplete="off"
+        aria-describedby="site-text-hint"
+        [formField]="fields.expectedText"
+      />
+      <p id="site-text-hint" class="hint">Se a página abrir sem esse texto, conta como falha.</p>
+    </div>
+
+    @if (failure()) {
+      <p class="failure" role="alert">{{ failure() }}</p>
+    }
+
+    <div class="actions">
+      <button class="button" [disabled]="busy()">
+        {{ busy() ? 'Guardando…' : editing() ? 'Salvar' : 'Cadastrar site' }}
+      </button>
+      <button class="button plain" type="button" (click)="dialog.close()">Cancelar</button>
+    </div>
+  </form>
+</dialog>

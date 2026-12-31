@@ -1,0 +1,113 @@
+<h2>Gavetas do faroleiro</h2>
+
+<details class="pine">
+  <summary>
+    <span>Página pública</span>
+    <small>{{ village().published ? 'Publicada' : 'Só você vê' }}</small>
+  </summary>
+  <div class="inside">
+    <p>
+      Mostra o nome dos sites, os últimos 90 dias e as quedas para quem tiver o link. Os endereços vigiados e
+      o webhook não aparecem.
+    </p>
+    @if (village().published) {
+      <p class="address">{{ address() }}</p>
+      <div class="actions">
+        <a class="button" [routerLink]="['/p', village().slug]">Abrir a página</a>
+        <button class="button plain" type="button" (click)="copy(address())">
+          {{ copied() === address() ? 'Endereço copiado' : 'Copiar endereço' }}
+        </button>
+        <button class="button plain" type="button" [disabled]="busy()" (click)="publish(false)">
+          Tirar do ar
+        </button>
+      </div>
+    } @else {
+      <button class="button" type="button" [disabled]="busy()" (click)="publish(true)">
+        Publicar a página
+      </button>
+    }
+    @if (failure()?.drawer === 'page') {
+      <p class="failure" role="alert">{{ failure()?.text }}</p>
+    }
+  </div>
+</details>
+
+<details class="pine">
+  <summary>
+    <span>Aviso por webhook</span>
+    <small>{{ village().webhookUrl ? 'Ligado' : 'Desligado' }}</small>
+  </summary>
+  <div class="inside">
+    <p>
+      A cada queda, volta ou certificado perto de vencer, o Vigia manda um POST com JSON para este endereço.
+      Se ele não responder, tenta de novo por até 6 vezes, esperando cada vez mais.
+    </p>
+    <form (submit)="saveWebhook($event)">
+      <div class="field">
+        <label for="webhook-url">Endereço do webhook</label>
+        <input
+          id="webhook-url"
+          inputmode="url"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          [formField]="fields.url"
+        />
+      </div>
+      <div class="actions">
+        <button class="button" [disabled]="busy()">
+          {{ village().webhookUrl ? 'Salvar e trocar o segredo' : 'Ligar avisos' }}
+        </button>
+        @if (village().webhookUrl) {
+          <button class="button plain" type="button" [disabled]="busy()" (click)="deleteWebhook()">
+            Desligar avisos
+          </button>
+        }
+      </div>
+    </form>
+    @if (secret(); as value) {
+      <div class="secret paper">
+        <p><strong>Guarde este segredo agora. Ele não aparece de novo.</strong></p>
+        <code>{{ value }}</code>
+        <button class="button" type="button" (click)="copy(value)">
+          {{ copied() === value ? 'Segredo copiado' : 'Copiar segredo' }}
+        </button>
+        <p>
+          Cada aviso leva o cabeçalho <code>x-vigia-signature: t=…,v1=…</code>. O <code>v1</code> é o
+          HMAC-SHA256 de <code>t.corpo</code> com esse segredo.
+        </p>
+      </div>
+    }
+    @if (failure()?.drawer === 'webhook') {
+      <p class="failure" role="alert">{{ failure()?.text }}</p>
+    }
+  </div>
+</details>
+
+<details class="pine">
+  <summary>
+    <span>Vilas</span>
+    <small>{{ village().name }}</small>
+  </summary>
+  <div class="inside">
+    <app-name-form
+      fieldId="rename-village"
+      label="Nome desta vila"
+      action="Renomear"
+      [initial]="village().name"
+      [busy]="busy()"
+      (named)="rename($event)"
+    />
+    <app-name-form
+      fieldId="new-village"
+      label="Abrir outra vila"
+      action="Criar vila"
+      [busy]="busy()"
+      (named)="create($event)"
+    />
+    @if (failure()?.drawer === 'village') {
+      <p class="failure" role="alert">{{ failure()?.text }}</p>
+    }
+    <button class="button danger" type="button" (click)="remove.emit()">Excluir esta vila</button>
+  </div>
+</details>

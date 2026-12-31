@@ -1,0 +1,45 @@
+<app-lookout>
+  <div headline>
+    <h1>{{ creating() ? 'A sua vila espera a primeira casa' : 'O farol continua de vigia' }}</h1>
+  </div>
+
+  <form class="board" (submit)="send($event)">
+    <h2>{{ creating() ? 'Criar conta' : 'Entrar' }}</h2>
+
+    <div class="field">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="email" [formField]="fields.email" />
+    </div>
+    <div class="field">
+      <label for="password">Senha</label>
+      <input
+        id="password"
+        type="password"
+        [attr.autocomplete]="creating() ? 'new-password' : 'current-password'"
+        [attr.aria-describedby]="creating() ? 'password-hint' : null"
+        [formField]="fields.password"
+      />
+      @if (creating()) {
+        <p id="password-hint" class="hint">Pelo menos 10 caracteres.</p>
+      }
+    </div>
+
+    @if (failure()) {
+      <p class="failure" role="alert">{{ failure() }}</p>
+    }
+
+    <button class="button" [disabled]="busy()">
+      {{ busy() ? 'Um instante…' : creating() ? 'Criar conta' : 'Entrar' }}
+    </button>
+
+    <div class="other">
+      @if (creating()) {
+        <p>Já tem conta?</p>
+        <a class="button plain" routerLink="/entrar" [queryParams]="{ volta: volta() }">Entrar</a>
+      } @else {
+        <p>Ainda não tem conta?</p>
+        <a class="button plain" routerLink="/criar-conta" [queryParams]="{ volta: volta() }">Criar conta</a>
+      }
+    </div>
+  </form>
+</app-lookout>
