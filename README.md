@@ -37,7 +37,7 @@ As consultas são reservadas no banco antes de começar, então dois processos n
 
 Então, com ninguém olhando, **a promessa na Vercel é de mais ou menos 15 minutos, não de 1**. O GitHub atrasa e às vezes pula execuções agendadas, e desliga o agendamento depois de 60 dias sem atividade no repositório. Uma queda curta entre duas rondas passa sem ser vista. Para vigiar algo que importa, use o servidor comum.
 
-Os 15 minutos vêm do banco. O Postgres gratuito do Neon dá 100 horas de processamento por mês e só dorme depois de 5 minutos parado. Uma ronda a cada 5 minutos não o deixaria dormir, e a cota acabaria por volta do dia 17.
+Os 15 minutos vêm do banco. O Postgres gratuito do Neon fica ligado até 400 horas por mês no menor tamanho e só dorme depois de 5 minutos parado. Uma ronda a cada 5 minutos não o deixaria dormir, e a cota acabaria por volta do dia 17.
 
 A rota não pede senha porque não há o que ganhar com ela: não recebe nada, não devolve nada e não adianta consulta nenhuma. Chamar mil vezes dá no mesmo que chamar uma.
 
