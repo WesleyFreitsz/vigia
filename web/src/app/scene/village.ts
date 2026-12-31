@@ -38,6 +38,9 @@ const LAMP = new THREE.Color('#ffe9bd');
 const DARK_PANE = new THREE.Color('#0d1a1f');
 const PUFFS = 6;
 const FOV = 26;
+const FAR = 90;
+const HAZE = 0.012;
+const USUAL_DISTANCE = 34;
 const PITCH = 0.2;
 const CENTER = new THREE.Vector3(0.3, 2.1, 0);
 const WIDE = { width: 14.4, height: 8.3 };
@@ -148,11 +151,13 @@ function beamMaterial(color: THREE.Color): THREE.ShaderMaterial {
 
 export class Village {
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(FOV, 1, 1, 90);
+  readonly camera = new THREE.PerspectiveCamera(FOV, 1, 1, FAR);
   readonly moon = new THREE.DirectionalLight('#a9d0dc', 2.1);
   readonly beamColor = LAMP.clone();
   readonly direction = new THREE.Vector3(0, -0.2, 1).normalize();
   private readonly director = new BeamDirector();
+  private readonly heavens = new THREE.Group().add(sky(), stars());
+  private readonly haze = new THREE.FogExp2('#134552', HAZE);
   private readonly sea = new Sea();
   private readonly houses: House[];
   private readonly boat: THREE.Mesh;
@@ -172,10 +177,9 @@ export class Village {
 
   constructor() {
     const { scene } = this;
-    const haze = new THREE.Color('#134552');
-    scene.background = haze;
-    scene.fog = new THREE.FogExp2(haze, 0.012);
-    scene.add(sky(), stars(), mountains(), openSea(), this.sea.surface, this.sea.shimmer);
+    scene.background = this.haze.color;
+    scene.fog = this.haze;
+    scene.add(this.heavens, mountains(), openSea(), this.sea.surface, this.sea.shimmer);
 
     const matter = new THREE.MeshStandardMaterial({
       vertexColors: true,
@@ -256,6 +260,10 @@ export class Village {
     const need = free.width / free.height < 1.35 ? NARROW : WIDE;
     const pixelsPerUnit = Math.min(free.width / need.width, free.height / need.height);
     this.distance = height / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * pixelsPerUnit);
+    const reach = Math.max(1, this.distance / USUAL_DISTANCE);
+    this.heavens.scale.setScalar(reach);
+    this.haze.density = HAZE / reach;
+    this.camera.far = FAR * reach;
     this.camera.aspect = width / height;
     this.camera.setViewOffset(width, height, inset.right / 2, -inset.top / 2, width, height);
     this.placeCamera();

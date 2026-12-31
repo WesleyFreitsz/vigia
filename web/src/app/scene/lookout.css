@@ -96,7 +96,8 @@ img {
 .headline {
   z-index: 1;
   grid-area: 1 / 1;
-  padding: 5.5rem var(--edge) 0.5rem;
+  padding: 5.5rem var(--edge) 2rem;
+  background: linear-gradient(transparent, rgb(0 46 60 / 52%) 45% 78%, transparent);
   pointer-events: none;
 }
 
@@ -119,6 +120,7 @@ img {
 
   .headline {
     padding: 6.5rem 0 0 var(--edge);
+    background: none;
   }
 
   .panel {
