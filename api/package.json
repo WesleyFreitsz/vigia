@@ -10,12 +10,12 @@
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc",
     "start": "node --env-file-if-exists=.env dist/main.js",
     "dev": "npm run build && npm start",
+    "setup": "node --env-file-if-exists=.env dist/setup.js",
     "lint": "eslint src && prettier --check src",
     "test": "npm run build && node --test --test-concurrency=1 \"dist/**/*.test.js\"",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.4",
     "@fastify/cookie": "^11.1.6",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
@@ -23,6 +23,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.23.1",

@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, lt, ne, sql } from 'drizzle-orm';
 import type { Database } from './db/database.js';
 import { type Cause, checkHours, checks, incidentEntries, incidents, sites, villages } from './db/schema.js';
 import { simulate } from './monitor/simulation.js';
@@ -9,6 +9,7 @@ const STAGGER_MS = 2000;
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
+const ASLEEP_MS = 2 * MINUTE_MS;
 
 const houses = [
   { name: 'Padaria da Praça', simulation: 'padaria' },
@@ -117,6 +118,38 @@ export async function ensureDemo(db: Database, now: Date): Promise<void> {
         { incidentId: incident!.id, at: endedAt, kind: 'recovered' },
       ]);
     }
+  });
+}
+
+export async function wakeDemo(db: Database, now: Date): Promise<void> {
+  await db.transaction(async (tx) => {
+    const woken = await tx
+      .update(sites)
+      .set({
+        status: 'new',
+        failingSince: null,
+        cause: null,
+        statusCode: null,
+        nextCheckAt: sql`${now.toISOString()}::timestamptz + ${sites.plot} * ${STAGGER_MS} * interval '1 ms'`,
+      })
+      .where(
+        and(
+          isNotNull(sites.simulation),
+          ne(sites.status, 'new'),
+          lt(sites.lastCheckedAt, new Date(now.getTime() - ASLEEP_MS)),
+        ),
+      )
+      .returning({ id: sites.id });
+    if (woken.length === 0) return;
+    await tx.delete(incidents).where(
+      and(
+        isNull(incidents.endedAt),
+        inArray(
+          incidents.siteId,
+          woken.map(({ id }) => id),
+        ),
+      ),
+    );
   });
 }
 

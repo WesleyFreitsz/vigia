@@ -9,9 +9,13 @@ const MAX_PER_CLIENT = 12;
 export class Streams {
   private readonly open = new Map<() => void, string>();
 
-  constructor(private readonly live: Live) {}
+  constructor(private readonly live: Live | null) {}
 
   start(request: FastifyRequest, reply: FastifyReply, villageId: string): void {
+    if (!this.live) {
+      void reply.code(204).send();
+      return;
+    }
     const client = request.ip;
     const used = [...this.open.values()].filter((other) => other === client).length;
     if (used >= MAX_PER_CLIENT) throw new HttpError(429, 'Há abas demais abertas. Feche uma e recarregue.');

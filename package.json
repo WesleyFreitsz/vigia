@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "vercel-build": "npm ci --include=dev --prefix api && npm run build --prefix api && NODE_ENV=production WEB_ORIGIN=https://vigia.vercel.app npm run setup --prefix api && npm ci --include=dev --prefix web && npm run build --prefix web"
+  }
+}

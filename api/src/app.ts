@@ -15,6 +15,7 @@ import { config } from './config.js';
 import type { Database } from './db/database.js';
 import type { Live } from './live/live.js';
 import { Streams } from './live/streams.js';
+import { Beat } from './monitor/beat.js';
 import { publicRoutes } from './public/public.routes.js';
 import { siteRoutes } from './villages/sites.routes.js';
 import { villageRoutes } from './villages/villages.routes.js';
@@ -41,13 +42,14 @@ export interface Services {
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-export function buildApp(db: Database, live: Live): App {
+export function buildApp(db: Database, live: Live | null): App {
   const app = Fastify({
     logger: { level: 'warn' },
     trustProxy: (_address: string, hop: number) => hop < config.trustedProxies,
     bodyLimit: 16 * 1024,
   }).withTypeProvider<ZodProvider>();
   const services: Services = { db, streams: new Streams(live) };
+  const beat = new Beat(db);
 
   app.setValidatorCompiler(validateWithZod);
   app.setErrorHandler((error, request, reply) => {
@@ -77,6 +79,10 @@ export function buildApp(db: Database, live: Live): App {
     async (api: App) => {
       authRoutes(api, services);
       publicRoutes(api, services);
+      api.post('/beat', async (_request, reply) => {
+        await beat.run();
+        return reply.code(204).send();
+      });
       await api.register(async (owned: App) => {
         owned.addHook('preValidation', requireUser);
         villageRoutes(owned, services);

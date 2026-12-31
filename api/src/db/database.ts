@@ -1,11 +1,8 @@
 import { fileURLToPath } from 'node:url';
-import { PGlite } from '@electric-sql/pglite';
 import { DrizzleQueryError } from 'drizzle-orm';
-import { drizzle as drizzlePool } from 'drizzle-orm/node-postgres';
-import { migrate as migratePool } from 'drizzle-orm/node-postgres/migrator';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
-import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
 import { Client, Pool } from 'pg';
 
 export type Database = PgDatabase<PgQueryResultHKT, Record<string, never>>;
@@ -26,9 +23,14 @@ export async function connect(databaseUrl: string): Promise<Connection> {
 }
 
 async function connectPglite(dataDir: string): Promise<Connection> {
+  const [{ PGlite }, { drizzle }, { migrate }] = await Promise.all([
+    import('@electric-sql/pglite'),
+    import('drizzle-orm/pglite'),
+    import('drizzle-orm/pglite/migrator'),
+  ]);
   const client = new PGlite(dataDir);
-  const db = drizzlePglite(client);
-  await migratePglite(db, { migrationsFolder });
+  const db = drizzle(client);
+  await migrate(db, { migrationsFolder });
   return {
     db,
     listen: async (channel, onMessage) => void (await client.listen(channel, onMessage)),
@@ -39,8 +41,8 @@ async function connectPglite(dataDir: string): Promise<Connection> {
 async function connectPostgres(connectionString: string): Promise<Connection> {
   const pool = new Pool({ connectionString });
   pool.on('error', (error) => console.error(error));
-  const db = drizzlePool(pool);
-  await migratePool(db, { migrationsFolder });
+  const db = drizzle(pool);
+  await migrate(db, { migrationsFolder });
 
   let closing = false;
   let listener: Client | undefined;
