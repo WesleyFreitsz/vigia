@@ -8,7 +8,7 @@ import { VillageBoard } from '../village/village-board';
   imports: [VillageBoard],
   providers: [LiveVillage],
   template: `
-    <app-village-board [selected]="casa()">
+    <app-village-board listTitle="Casas" [selected]="casa()">
       <h1 headline>{{ heading() }}</h1>
     </app-village-board>
   `,

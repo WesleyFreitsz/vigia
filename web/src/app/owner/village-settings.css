@@ -112,19 +112,6 @@ code {
 @media (min-width: 64rem) {
   :host {
     grid-column: 1 / -1;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  h2 {
-    grid-column: 1 / -1;
-  }
-
-  details {
-    grid-column: span 4;
-  }
-
-  details[open] {
-    grid-column: span 6;
+    max-width: 56rem;
   }
 }

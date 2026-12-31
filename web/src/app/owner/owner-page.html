@@ -1,5 +1,6 @@
 @if (currentId(); as villageId) {
   <app-village-board
+    listTitle="Casas"
     [selected]="casa()"
     [editable]="true"
     (add)="siteForm.open()"

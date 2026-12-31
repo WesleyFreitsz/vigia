@@ -31,6 +31,7 @@ import { TideBoard } from './tide-board';
 })
 export class VillageBoard {
   readonly selected = input<string>();
+  readonly listTitle = input<string>();
   readonly editable = input(false);
   readonly add = output();
   readonly edit = output<Site>();
