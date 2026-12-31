@@ -1,0 +1,23 @@
+<div #view class="view" aria-hidden="true" [class.ready]="stage()">
+  @if (failed()) {
+    <picture>
+      <source media="(min-width: 64rem)" [srcset]="storm() ? 'vila-queda.webp' : 'vila-calma.webp'" />
+      <img [src]="storm() ? 'vila-queda-estreita.webp' : 'vila-calma-estreita.webp'" alt="" />
+    </picture>
+  }
+  <canvas
+    #canvas
+    [hidden]="failed()"
+    [class.pointing]="hovered() !== null"
+    (pointermove)="hover($event)"
+    (pointerleave)="hovered.set(null)"
+    (click)="pick($event)"
+  ></canvas>
+  @for (house of signs(); track house.id) {
+    <span #sign class="sign">
+      <span class="plate" [class.alarm]="house.status === 'down'">{{ house.name }}</span>
+    </span>
+  }
+</div>
+<div #headline class="headline"><ng-content select="[headline]" /></div>
+<div #panel class="panel"><ng-content /></div>

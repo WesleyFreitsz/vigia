@@ -16,7 +16,8 @@ export function groundAt(x: number, z: number): number {
     (2.5 * Math.exp(-(((x + 2.6) / 2.9) ** 2)) + 1.7 * Math.exp(-(((x - 1.7) / 2.3) ** 2)));
   const quay = smooth(2.02, 1.96, z);
   const west = smooth(-7.1, -5.7, x + ripple(x, z) * 0.16);
-  const east = smooth(8, 5.2, x + ripple(z, x) * 0.2) * (1 - 0.5 * smooth(2.9, 4.4, x) * smooth(-4.5, -1.5, z));
+  const east =
+    smooth(8, 5.2, x + ripple(z, x) * 0.2) * (1 - 0.5 * smooth(2.9, 4.4, x) * smooth(-4.5, -1.5, z));
   const back = smooth(-9, -7.4, z);
   return -0.7 + (terraces + hill + 0.7) * quay * west * east * back;
 }
@@ -201,9 +202,7 @@ function palm(at: Vec, height: number, lean: number, seed: number): THREE.Buffer
       );
     }
     frond.computeVertexNormals();
-    parts.push(
-      painted(frond, leaf % 2 ? '#2c5a3c' : '#3b6e44', [crown.x, crown.y, crown.z], [0, angle, 0]),
-    );
+    parts.push(painted(frond, leaf % 2 ? '#2c5a3c' : '#3b6e44', [crown.x, crown.y, crown.z], [0, angle, 0]));
   }
   return parts;
 }

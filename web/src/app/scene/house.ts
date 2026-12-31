@@ -94,11 +94,7 @@ export function buildHouse({ width, floors, wall, trim }: Plot, seed: number): H
     const roof = tiles(width + 0.2, slope, seed * 31 + side + 2);
     roof.rotateX(-Math.PI / 2 + pitch);
     if (side < 0) roof.rotateY(Math.PI);
-    roof.translate(
-      0,
-      top + rise - Math.sin(pitch) * middle + 0.012,
-      side * Math.cos(pitch) * middle,
-    );
+    roof.translate(0, top + rise - Math.sin(pitch) * middle + 0.012, side * Math.cos(pitch) * middle);
     parts.push(roof);
   }
   parts.push(

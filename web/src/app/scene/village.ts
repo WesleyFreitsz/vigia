@@ -52,7 +52,7 @@ export function skyColor({ y }: THREE.Vector3, target: THREE.Color): THREE.Color
     .lerp(new THREE.Color('#082531'), smooth(0.1, 0.5, height));
 }
 
-function sky(): THREE.Mesh {
+export function sky(): THREE.Mesh {
   const geometry = new THREE.SphereGeometry(46, 40, 48);
   const position = geometry.getAttribute('position');
   const colors = new Float32Array(position.count * 3);
@@ -303,12 +303,7 @@ export class Village {
     camera.updateMatrixWorld();
   }
 
-  private turnBeam(
-    plot: number | null,
-    alarm: boolean,
-    time: number,
-    ease: (speed: number) => number,
-  ): void {
+  private turnBeam(plot: number | null, alarm: boolean, time: number, ease: (speed: number) => number): void {
     const { wanted, direction, lantern } = this;
     if (plot === null) {
       const swing = Math.sin(time * 0.34);
