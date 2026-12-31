@@ -33,13 +33,16 @@ export class VillageSettings implements OnDestroy {
   readonly created = output<string>();
   readonly remove = output();
 
+  private readonly villageId = computed(() => this.village().id);
+  private readonly savedWebhook = computed(() => this.village().webhookUrl ?? '');
+
   protected readonly address = computed(() => `${location.origin}/p/${this.village().slug}`);
-  protected readonly webhook = linkedSignal(() => ({ url: this.village().webhookUrl ?? '' }));
+  protected readonly webhook = linkedSignal(() => ({ url: this.savedWebhook() }));
   protected readonly fields = form(this.webhook, (path) => {
     required(path.url);
     maxLength(path.url, 500);
   });
-  protected readonly secret = linkedSignal({ source: () => this.village().id, computation: () => '' });
+  protected readonly secret = linkedSignal({ source: this.villageId, computation: () => '' });
   protected readonly copied = signal('');
   protected readonly busy = signal(false);
   protected readonly failure = signal<{ drawer: Drawer; text: string } | null>(null);
@@ -53,11 +56,11 @@ export class VillageSettings implements OnDestroy {
   }
 
   protected publish(published: boolean): void {
-    this.run('page', this.api.updateVillage(this.village().id, { published }), () => this.changed.emit());
+    this.run('page', this.api.updateVillage(this.villageId(), { published }), () => this.changed.emit());
   }
 
   protected rename(name: string): void {
-    this.run('village', this.api.updateVillage(this.village().id, { name }), () => this.changed.emit());
+    this.run('village', this.api.updateVillage(this.villageId(), { name }), () => this.changed.emit());
   }
 
   protected create(name: string): void {
@@ -66,18 +69,14 @@ export class VillageSettings implements OnDestroy {
 
   protected saveWebhook(event: Event): void {
     event.preventDefault();
-    this.run(
-      'webhook',
-      this.api.saveWebhook(this.village().id, fullUrl(this.webhook().url)),
-      ({ secret }) => {
-        this.secret.set(secret);
-        this.changed.emit();
-      },
-    );
+    this.run('webhook', this.api.saveWebhook(this.villageId(), fullUrl(this.webhook().url)), ({ secret }) => {
+      this.secret.set(secret);
+      this.changed.emit();
+    });
   }
 
   protected deleteWebhook(): void {
-    this.run('webhook', this.api.deleteWebhook(this.village().id), () => {
+    this.run('webhook', this.api.deleteWebhook(this.villageId()), () => {
       this.secret.set('');
       this.changed.emit();
     });

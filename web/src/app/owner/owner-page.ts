@@ -103,7 +103,7 @@ export class OwnerPage implements OnDestroy {
       action: 'Excluir vila',
       confirmed: () =>
         this.run(this.api.deleteVillage(id), () => {
-          this.villages.reload();
+          this.villages.update((list) => list?.filter((village) => village.id !== id));
           void this.router.navigate(['/vila']);
         }),
     });
