@@ -24,7 +24,24 @@ Só http e https, com limite de tempo e de tamanho, e o corpo da resposta nunca 
 
 Uma falha sozinha não é queda. Depois da primeira, o Vigia consulta de novo em 10 segundos, e só a segunda falha seguida abre o incidente, que começa na hora da primeira. Um acerto encerra.
 
-O agendador trava no banco as consultas que pega, então dois processos não consultam o mesmo site. Se um processo morre no meio, a consulta volta para a fila em 30 segundos. Se o serviço fica horas parado, faz uma consulta por site e segue do agora, sem tentar recuperar as que perdeu.
+As consultas são reservadas no banco antes de começar, então dois processos não consultam o mesmo site. Se um processo morre no meio, a consulta volta para a fila em 30 segundos. Se o serviço fica horas parado, faz uma consulta por site e segue do agora, sem tentar recuperar as que perdeu.
+
+## Dois jeitos de rodar, com promessas diferentes
+
+**Num servidor comum**, a API tem um agendador próprio, que acorda a cada segundo e cumpre o intervalo de 1, 5 ou 15 minutos com ou sem alguém olhando. As mudanças chegam na tela na hora, por eventos do servidor (SSE).
+
+**Na Vercel**, onde está a cópia pública, não existe processo vivo: a função acorda, responde e some. Quem toca a ronda é `POST /api/beat`, que consulta só o que está vencido, entrega os webhooks pendentes, resume as horas e apaga o que passou de 7 dias. Quem chama:
+
+- A página de uma vila aberta e visível, a cada 4 segundos. Nesse caso o intervalo escolhido vale, e a queda aparece na tela em poucos segundos.
+- Um fluxo do GitHub Actions (`.github/workflows/ronda.yml`), a cada 15 minutos, com três batidas seguidas para confirmar na hora uma primeira falha.
+
+Então, com ninguém olhando, **a promessa na Vercel é de mais ou menos 15 minutos, não de 1**. O GitHub atrasa e às vezes pula execuções agendadas, e desliga o agendamento depois de 60 dias sem atividade no repositório. Uma queda curta entre duas rondas passa sem ser vista. Para vigiar algo que importa, use o servidor comum.
+
+Os 15 minutos vêm do banco. O Postgres gratuito do Neon dá 100 horas de processamento por mês e só dorme depois de 5 minutos parado. Uma ronda a cada 5 minutos não o deixaria dormir, e a cota acabaria por volta do dia 17.
+
+A rota não pede senha porque não há o que ganhar com ela: não recebe nada, não devolve nada e não adianta consulta nenhuma. Chamar mil vezes dá no mesmo que chamar uma.
+
+As casas da demonstração são uma função do relógio, então qualquer instância chega ao mesmo resultado. Depois de 2 minutos sem ronda, elas acordam do zero, para uma queda inventada de ontem não contar como um dia fora do ar.
 
 ## Rodar
 
@@ -59,7 +76,9 @@ Testes: `npm test` em cada pasta.
 | `DEMO` | Com `off`, a vila de demonstração não é criada |
 | `PORT` | Porta da API. Padrão: 3107 |
 
-Em produção, site e API precisam atender no mesmo domínio, com `/api` encaminhado para a API sem segurar a resposta, por causa dos eventos ao vivo. As outras rotas devolvem o `index.html` do build de `web/`.
+Num servidor comum, site e API precisam atender no mesmo domínio, com `/api` encaminhado para a API sem segurar a resposta, por causa dos eventos ao vivo. As outras rotas devolvem o `index.html` do build de `web/`. O PGlite é dependência de desenvolvimento, então `npm ci --omit=dev` basta.
+
+Na Vercel, `vercel.json` publica o site como arquivo estático e a API como função (`api/index.js`). O build cria as tabelas e a demonstração. Só `DATABASE_URL` é obrigatória. `WEB_ORIGIN` vale `https://vigia.vercel.app` se não for definida. Para ligar a ronda do GitHub Actions, crie a variável `SITE_URL` no repositório com o endereço do site. Sem ela, o fluxo não roda.
 
 ## Conferir a assinatura do webhook
 
@@ -82,6 +101,7 @@ Essa ilustração sai de `web/art/render.ts`, que desenha a mesma cena sem placa
 ## Limites conhecidos
 
 - Aviso só por webhook. E-mail fica para depois.
+- Na Vercel, sem ninguém com a vila aberta, a ronda passa mais ou menos a cada 15 minutos.
 - As consultas partem de um lugar só. Um problema na rede do servidor aparece como queda de todo mundo.
 - Os dias do histórico viram à meia-noite de Brasília para todas as contas.
 - O resultado de cada consulta é guardado por 7 dias. Depois disso fica a média por hora, por 90 dias.
