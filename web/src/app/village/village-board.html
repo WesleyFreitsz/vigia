@@ -23,7 +23,7 @@
         </button>
       </div>
       @if (!live.connected()) {
-        <p class="note" role="status">Sem contato com o farol. Tentando de novo a cada 5 segundos.</p>
+        <p class="note" role="status">Sem contato com o farol. Tentando de novo em instantes.</p>
       }
     } @else if (village.error(); as error) {
       <app-load-error [error]="error" (retry)="village.reload()" />

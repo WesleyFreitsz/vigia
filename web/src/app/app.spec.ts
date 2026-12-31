@@ -59,7 +59,7 @@ const down: Partial<SiteState> = { status: 'down', cause: 'http', statusCode: 50
 class FakeEventSource {
   static readonly CLOSED = 2;
   static opened: FakeEventSource[] = [];
-  readonly readyState = 1;
+  readyState = 1;
   closed = false;
   onopen?: () => void;
   onerror?: () => void;
@@ -178,6 +178,29 @@ describe('demonstração', () => {
     await settle();
     expect(requests.slice(before).map(({ url }) => url)).toEqual(['/api/public/demo']);
     expect(text(page.querySelector('.board'))).not.toContain('Sem contato com o farol');
+  });
+
+  it('onde não existe fluxo, chama a ronda e pergunta até ver a queda, e para com a aba escondida', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    replies['POST /api/beat'] = null;
+    const { page, settle } = await visit('/');
+    const [source] = FakeEventSource.opened;
+    if (!source) throw new Error('fluxo ausente');
+    source.readyState = FakeEventSource.CLOSED;
+    source.onerror?.();
+    replies['GET /api/public/demo'] = { ...village, sites: [{ ...site, ...down }], incidents: [incident] };
+    vi.advanceTimersByTime(4000);
+    await settle();
+    expect(requests.some(({ method, url }) => method === 'POST' && url === '/api/beat')).toBe(true);
+    expect(text(page.querySelector('.house .state'))).toBe('Fora do ar: código HTTP 503');
+    expect(text(page.querySelector('.board'))).not.toContain('Sem contato com o farol');
+    expect(FakeEventSource.opened).toHaveLength(1);
+
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    const before = requests.length;
+    vi.advanceTimersByTime(60_000);
+    expect(requests).toHaveLength(before);
+    vi.useRealTimers();
   });
 
   it('sair da página fecha o fluxo de eventos', async () => {
