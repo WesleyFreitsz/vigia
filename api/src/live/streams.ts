@@ -21,6 +21,7 @@ export class Streams {
     raw.writeHead(200, {
       'content-type': 'text/event-stream',
       'cache-control': 'no-store',
+      connection: 'close',
       'x-accel-buffering': 'no',
     });
     raw.write('retry: 3000\n\n');

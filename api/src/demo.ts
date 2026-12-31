@@ -36,6 +36,13 @@ const pastOutages: [
   [1, 72, 33, 'timeout', null],
 ];
 
+function sample(simulation: string, from: number, count: number, stepMs: number) {
+  return Array.from({ length: count }, (_, index) => {
+    const at = new Date(from + index * stepMs + ((index * 97) % 211) * 1000);
+    return { at, ...simulate(simulation, at) };
+  }).filter(({ cause }) => cause === null);
+}
+
 export async function ensureDemo(db: Database, now: Date): Promise<void> {
   await db.transaction(async (tx) => {
     const [village] = await tx
@@ -66,23 +73,28 @@ export async function ensureDemo(db: Database, now: Date): Promise<void> {
     for (const { id, simulation } of built) {
       await tx.insert(checkHours).values(
         Array.from({ length: 90 * 24 }, (_, index) => {
-          const hour = new Date(lastHour - index * HOUR_MS);
-          const { cause, durationMs } = simulate(simulation!, hour);
+          const hour = lastHour - index * HOUR_MS;
+          const answers = sample(simulation!, hour, 10, 6 * MINUTE_MS);
+          const total = answers.reduce((sum, { durationMs }) => sum + durationMs, 0);
           return {
             siteId: id,
-            hour,
+            hour: new Date(hour),
             total: 300,
-            failed: cause ? 300 : 0,
-            averageMs: cause ? null : durationMs,
+            failed: 0,
+            averageMs: Math.round(total / answers.length),
           };
         }),
       );
       await tx.insert(checks).values(
-        Array.from({ length: 24 * 6 }, (_, index) => {
-          const checkedAt = new Date(now.getTime() - (index + 1) * 10 * MINUTE_MS);
-          const { cause, statusCode, durationMs } = simulate(simulation!, checkedAt);
-          return { siteId: id, checkedAt, ok: !cause, cause, statusCode, durationMs };
-        }),
+        sample(simulation!, now.getTime() - DAY_MS, 24 * 12, 5 * MINUTE_MS).map(
+          ({ at, durationMs, statusCode }) => ({
+            siteId: id,
+            checkedAt: at,
+            ok: true,
+            durationMs,
+            statusCode,
+          }),
+        ),
       );
     }
 

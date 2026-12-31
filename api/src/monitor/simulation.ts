@@ -21,8 +21,8 @@ const scripts: Record<string, Script> = {
   },
   correio: {
     usualMs: 150,
-    cycleSeconds: 180,
-    down: { from: 40, to: 90, cause: 'http', statusCode: 503 },
+    cycleSeconds: 90,
+    down: { from: 20, to: 55, cause: 'http', statusCode: 503 },
   },
   escola: { usualMs: 610 },
 };
