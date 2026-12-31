@@ -170,7 +170,9 @@ function specular(normal: THREE.Vector3, eye: THREE.Vector3, light: THREE.Vector
   const distribution = spread / (Math.PI * (nh * nh * (spread - 1) + 1) ** 2);
   const visibility =
     0.5 /
-    (nl * Math.sqrt(nv * nv * (1 - spread) + spread) + nv * Math.sqrt(nl * nl * (1 - spread) + spread) + 1e-4);
+    (nl * Math.sqrt(nv * nv * (1 - spread) + spread) +
+      nv * Math.sqrt(nl * nl * (1 - spread) + spread) +
+      1e-4);
   return distribution * visibility * nl;
 }
 
@@ -192,9 +194,7 @@ function shadeStandard(
     for (let channel = 0; channel < 3; channel++) {
       const f0 = 0.04 * (1 - metalness) + albedo[channel] * metalness;
       result[channel] +=
-        channels[channel] *
-        strength *
-        ((nl * albedo[channel] * (1 - metalness)) / Math.PI + shine * f0);
+        channels[channel] * strength * ((nl * albedo[channel] * (1 - metalness)) / Math.PI + shine * f0);
     }
   };
   add(moonDirection, moon.color, moon.intensity * moonlit(position, normal));
@@ -287,16 +287,17 @@ function draw(mesh: THREE.Mesh): void {
       const tint = flat.vertexColors
         ? [0, 1, 2].map((channel) => mix((vertex) => vertexColors[vertex][channel]))
         : [1, 1, 1];
-      const albedo: Triple = [
-        flat.color.r * tint[0],
-        flat.color.g * tint[1],
-        flat.color.b * tint[2],
-      ];
-      let color = material instanceof THREE.MeshStandardMaterial ? shadeStandard(material, albedo, position, normal) : albedo;
+      const albedo: Triple = [flat.color.r * tint[0], flat.color.g * tint[1], flat.color.b * tint[2]];
+      let color =
+        material instanceof THREE.MeshStandardMaterial
+          ? shadeStandard(material, albedo, position, normal)
+          : albedo;
       if (flat.fog) {
         const far = -position.clone().applyMatrix4(camera.matrixWorldInverse).z * fog.density;
         const haze = 1 - Math.exp(-far * far);
-        color = color.map((value, channel) => value + ([fog.color.r, fog.color.g, fog.color.b][channel] - value) * haze) as Triple;
+        color = color.map(
+          (value, channel) => value + ([fog.color.r, fog.color.g, fog.color.b][channel] - value) * haze,
+        ) as Triple;
       }
       const shown = display(color);
       if (material.transparent) {

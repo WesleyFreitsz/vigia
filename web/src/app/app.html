@@ -1,0 +1,23 @@
+<a class="button skip" href="#conteudo" (click)="$event.preventDefault(); main.focus()">Ir para o conteúdo</a>
+
+<header>
+  <a routerLink="/" class="wordmark" aria-label="Vigia, página inicial">Vigia</a>
+  <nav aria-label="Principal">
+    @if (user()) {
+      <a class="button" routerLink="/vila" routerLinkActive="current" ariaCurrentWhenActive="page"
+        >Minha vila</a
+      >
+      <button class="button plain" type="button" (click)="signOut()">Sair</button>
+    } @else {
+      <a class="button plain" routerLink="/entrar">Entrar</a>
+      <a class="button" routerLink="/criar-conta">Criar conta</a>
+    }
+  </nav>
+</header>
+
+<main #main id="conteudo" tabindex="-1"><router-outlet /></main>
+
+<footer>
+  <p>Projeto de portfólio, sem fins comerciais.</p>
+  <p>A vila, o mar e o farol são desenhados em código, sem foto nem modelo pronto.</p>
+</footer>

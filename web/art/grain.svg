@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="700">
+  <filter id="tone" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.0025 0.03" numOctaves="3" seed="21" />
+    <feColorMatrix values="0 0 0 0 0.16  0 0 0 0 0.07  0 0 0 0 0.02  1.500 0 0 0 -0.560" />
+  </filter>
+  <filter id="veins" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.0033333 0.21" numOctaves="3" seed="11" />
+    <feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0 0.01  2.200 0 0 0 -0.950" />
+  </filter>
+  <filter id="shine" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.005 0.55" numOctaves="2" seed="4" />
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 0.88  0 0 0 0 0.66  0 1.800 0 0 -0.900" />
+  </filter>
+  <rect width="1360" height="700" filter="url(#tone)" opacity="0.8" />
+  <rect width="1360" height="700" filter="url(#veins)" opacity="0.6" />
+  <rect width="1360" height="700" filter="url(#shine)" opacity="0.32" />
+</svg>
