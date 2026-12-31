@@ -103,6 +103,7 @@ export class Stage {
     discard(this.village.scene);
     this.environment.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
   }
 
   private readonly step = (now: number) => {

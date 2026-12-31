@@ -39,6 +39,9 @@ export class OwnerPage implements OnDestroy {
   protected readonly villages = httpResource<VillageSummary[]>(() => '/api/villages');
   protected readonly list = computed(() => (this.villages.hasValue() ? this.villages.value() : []));
   protected readonly currentId = computed(() => this.id() ?? this.list()[0]?.id);
+  protected readonly stranded = computed(
+    () => !this.currentId() && (this.villages.hasValue() || this.villages.error() !== undefined),
+  );
   protected readonly current = computed(() => {
     const { village } = this.live;
     return village.hasValue() ? village.value() : undefined;

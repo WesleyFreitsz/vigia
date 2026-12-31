@@ -1,4 +1,26 @@
-@if (currentId(); as villageId) {
+@if (stranded()) {
+  <app-lookout>
+    <h1 headline>Minha vila</h1>
+    <section class="board" aria-label="Suas vilas">
+      @if (villages.error(); as error) {
+        <app-load-error [error]="error" (retry)="villages.reload()" />
+      } @else {
+        <div class="first">
+          <p>Você não tem nenhuma vila. Dê um nome para começar.</p>
+          <app-name-form
+            fieldId="first-village"
+            label="Nome da vila"
+            action="Criar vila"
+            (named)="createVillage($event)"
+          />
+          @if (failure()) {
+            <p class="failure" role="alert">{{ failure() }}</p>
+          }
+        </div>
+      }
+    </section>
+  </app-lookout>
+} @else {
   <app-village-board
     listTitle="Casas"
     [selected]="casa()"
@@ -14,8 +36,8 @@
           @for (village of list(); track village.id) {
             <a
               class="button plain"
-              [class.current]="village.id === villageId"
-              [attr.aria-current]="village.id === villageId ? 'page' : null"
+              [class.current]="village.id === currentId()"
+              [attr.aria-current]="village.id === currentId() ? 'page' : null"
               [routerLink]="['/vila', village.id]"
               >{{ village.name }}</a
             >
@@ -36,30 +58,6 @@
       />
     }
   </app-village-board>
-  <app-site-form #siteForm [villageId]="villageId" (saved)="showSite($event)" />
-} @else {
-  <app-lookout>
-    <h1 headline>Minha vila</h1>
-    <section class="board" aria-label="Suas vilas">
-      @if (villages.error(); as error) {
-        <app-load-error [error]="error" (retry)="villages.reload()" />
-      } @else if (villages.hasValue()) {
-        <div class="first">
-          <p>Você não tem nenhuma vila. Dê um nome para começar.</p>
-          <app-name-form
-            fieldId="first-village"
-            label="Nome da vila"
-            action="Criar vila"
-            (named)="createVillage($event)"
-          />
-          @if (failure()) {
-            <p class="failure" role="alert">{{ failure() }}</p>
-          }
-        </div>
-      } @else {
-        <p class="first" role="status">Abrindo a sua vila…</p>
-      }
-    </section>
-  </app-lookout>
+  <app-site-form #siteForm [villageId]="currentId() ?? ''" (saved)="showSite($event)" />
 }
 <app-confirm-dialog />

@@ -248,6 +248,16 @@ describe('minha vila', () => {
     expect(page.querySelector<HTMLInputElement>('#site-url')?.value).toBe('http://10.0.0.1');
   });
 
+  it('quem apagou todas as vilas consegue abrir outra', async () => {
+    replies['GET /api/villages'] = [];
+    replies['POST /api/villages'] = { id: 'v1', name: 'Minha vila', slug: 'minha', published: false };
+    const { page, settle } = await visit('/vila');
+    type(page, '#first-village', 'Minha vila');
+    page.querySelector('app-name-form form')?.dispatchEvent(new Event('submit'));
+    await settle();
+    expect(TestBed.inject(Router).url).toBe('/vila/v1');
+  });
+
   it('excluir só acontece depois de confirmar', async () => {
     replies['GET /api/sites/s1/tide?range=24h'] = [];
     replies['DELETE /api/sites/s1'] = null;
