@@ -78,7 +78,7 @@ Testes: `npm test` em cada pasta.
 
 Num servidor comum, site e API precisam atender no mesmo domínio, com `/api` encaminhado para a API sem segurar a resposta, por causa dos eventos ao vivo. As outras rotas devolvem o `index.html` do build de `web/`. O PGlite é dependência de desenvolvimento, então `npm ci --omit=dev` basta.
 
-Na Vercel, `vercel.json` publica o site como arquivo estático e a API como função (`api/index.js`). O build cria as tabelas e a demonstração. Só `DATABASE_URL` é obrigatória. `WEB_ORIGIN` vale `https://vigia.vercel.app` se não for definida. Para ligar a ronda do GitHub Actions, crie a variável `SITE_URL` no repositório com o endereço do site. Sem ela, o fluxo não roda.
+Na Vercel, `vercel.json` publica o site como arquivo estático e a API como função (`api/index.js`). O build cria as tabelas e a demonstração. Só `DATABASE_URL` é obrigatória. `WEB_ORIGIN` vale `https://vigia-farol.vercel.app` se não for definida. Para ligar a ronda do GitHub Actions, crie a variável `SITE_URL` no repositório com o endereço do site. Sem ela, o fluxo não roda.
 
 ## Conferir a assinatura do webhook
 

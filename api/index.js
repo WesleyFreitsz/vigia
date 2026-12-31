@@ -1,5 +1,5 @@
 process.env.NODE_ENV ??= 'production';
-process.env.WEB_ORIGIN ??= 'https://vigia.vercel.app';
+process.env.WEB_ORIGIN ??= 'https://vigia-farol.vercel.app';
 process.env.TRUSTED_PROXIES ??= '1';
 
 const { buildApp } = await import('./dist/app.js');

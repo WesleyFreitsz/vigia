@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
 import pg from 'pg';
 
-const ORIGIN = 'https://vigia.vercel.app';
+const ORIGIN = 'https://vigia-farol.vercel.app';
 const database = new pg.Client({ connectionString: process.env.DATABASE_URL });
 const servers = [];
 
