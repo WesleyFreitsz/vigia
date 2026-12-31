@@ -1,0 +1,25 @@
+<dialog #dialog class="paper" aria-labelledby="incident-title" closedby="any">
+  @if (current(); as incident) {
+    <div class="sheet">
+      <h2 id="incident-title">{{ incident.siteName }}</h2>
+      <p class="outcome" [class.open]="!incident.endedAt">{{ incident | outage }}.</p>
+      <p>{{ period() }}</p>
+
+      @if (page.error(); as error) {
+        <app-load-error [error]="error" (retry)="page.reload()" />
+      } @else if (page.hasValue()) {
+        <ol>
+          @for (entry of entries(); track $index) {
+            <li>
+              <time [attr.datetime]="entry.at">{{ entry.at | date: 'HH:mm:ss' }}</time>
+              <span>{{ entry.text }}</span>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p role="status">Abrindo a folha…</p>
+      }
+      <button class="button" type="button" (click)="dialog.close()">Fechar o diário</button>
+    </div>
+  }
+</dialog>

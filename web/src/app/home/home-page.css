@@ -1,0 +1,47 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pitch {
+  max-width: 40rem;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 1.4rem + 4.4vw, 4.5rem);
+  font-weight: 800;
+  line-height: 0.98;
+  text-shadow: 0 3px 0 rgb(0 24 34 / 60%);
+}
+
+.pitch p {
+  max-width: 34rem;
+  margin-top: 0.75rem;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-shadow: 0 1px 2px rgb(0 30 42 / 80%);
+}
+
+section {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  max-width: 60rem;
+}
+
+section p {
+  max-width: 44rem;
+  margin-top: 0.75rem;
+  font-size: 1.125rem;
+}
+
+@media (min-width: 64rem) {
+  section {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 3rem;
+    max-width: none;
+  }
+}

@@ -1,0 +1,23 @@
+<h2>{{ name() }}</h2>
+<p class="summary" [class.storm]="storm()">{{ summary() }}</p>
+<ul>
+  @for (row of rows(); track row.id) {
+    <li>
+      <a
+        class="house"
+        [attr.data-light]="row.light"
+        [class.chosen]="row.id === selected()"
+        [attr.aria-current]="row.id === selected() ? 'true' : null"
+        routerLink="."
+        [queryParams]="{ casa: row.id === selected() ? null : row.id }"
+        queryParamsHandling="merge"
+        [fragment]="row.id === selected() ? undefined : 'casa'"
+      >
+        <span class="window" aria-hidden="true"></span>
+        <span class="name">{{ row.name }}</span>
+        <span class="uptime">{{ row.uptime }}<span class="visually-hidden"> no ar em 90 dias</span></span>
+        <span class="state">{{ row.state }}</span>
+      </a>
+    </li>
+  }
+</ul>

@@ -1,0 +1,60 @@
+<div class="top">
+  <h3 id="tide-title">Linha da maré: tempo de resposta</h3>
+  <div class="ranges" role="group" aria-label="Período">
+    @for (option of ranges; track option.id) {
+      <button type="button" [attr.aria-pressed]="option.id === range()" (click)="range.set(option.id)">
+        {{ option.label }}
+      </button>
+    }
+  </div>
+</div>
+
+<div class="gauge" [attr.aria-busy]="points.isLoading()">
+  @if (points.error(); as error) {
+    <app-load-error [error]="error" (retry)="points.reload()" />
+  } @else {
+    @if (tide(); as drawn) {
+      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="depth" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3fa3ab" stop-opacity="0.9" />
+            <stop offset="0.5" stop-color="#167084" stop-opacity="0.9" />
+            <stop offset="1" stop-color="#063646" />
+          </linearGradient>
+        </defs>
+        <path class="mark" d="M0 50H1000" />
+        <path class="depth" [attr.d]="drawn.water" />
+        <path class="line" [attr.d]="drawn.line" />
+        <path class="silence" [attr.d]="drawn.silences" />
+      </svg>
+      <span class="reading high" aria-hidden="true">{{ edges()?.top }}</span>
+      <span class="reading middle" aria-hidden="true">{{ edges()?.half }}</span>
+      @if (buoy(); as mark) {
+        <span class="rope" aria-hidden="true" [style.left.%]="mark.left"></span>
+        <span class="buoy" aria-hidden="true" [style.left.%]="mark.left" [style.top.%]="mark.top"></span>
+        <input
+          type="range"
+          aria-labelledby="tide-title"
+          [min]="drawn.start"
+          [max]="drawn.end"
+          [step]="step()"
+          [value]="moment()"
+          [attr.aria-valuetext]="mark.text"
+          (input)="slide($event)"
+        />
+      }
+    } @else if (!points.isLoading()) {
+      <p class="blank">Ainda não há resposta neste período.</p>
+    }
+  }
+</div>
+
+@if (edges(); as edge) {
+  <p class="dates" aria-hidden="true">
+    <span>{{ edge.from }}</span><span>{{ edge.to }}</span>
+  </p>
+}
+<p class="log">
+  <strong aria-hidden="true">{{ buoy()?.text }}</strong>
+  <span>{{ summary() }}</span>
+</p>

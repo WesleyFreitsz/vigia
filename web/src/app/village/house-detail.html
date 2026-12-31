@@ -1,0 +1,67 @@
+<div class="title">
+  <div>
+    <h2 id="casa" tabindex="-1">{{ site().name }}</h2>
+    <p class="state" [class.down]="site().status === 'down'">{{ state() }}</p>
+    @if (site().url; as url) {
+      <p class="url">{{ url }}</p>
+    }
+  </div>
+  <div class="actions">
+    @if (editable()) {
+      <button class="button plain" type="button" (click)="edit.emit()">Editar</button>
+      <button class="button danger" type="button" (click)="remove.emit()">Excluir</button>
+    }
+    <a class="button plain" routerLink="." [queryParams]="{ casa: null }" queryParamsHandling="merge"
+      >Ver todas as casas</a
+    >
+  </div>
+</div>
+
+<section class="pine" aria-label="Tábua de marés">
+  <div class="heading">
+    <h3>Tábua de marés: 90 dias</h3>
+    <strong>{{ site().uptime | uptime }} no ar</strong>
+  </div>
+  <div class="days">
+    <app-tide-days [site]="site()" />
+    <span class="pointer" aria-hidden="true" [style.left.%]="((notch() + 0.5) / 90) * 100"></span>
+    <input
+      type="range"
+      aria-label="Dia da tábua"
+      min="0"
+      max="89"
+      [value]="notch()"
+      [attr.aria-valuetext]="notchText()"
+      (input)="slide($event)"
+    />
+  </div>
+  <p class="scale" aria-hidden="true">
+    <span>90 dias atrás</span><strong>{{ notchText() }}</strong
+    ><span>hoje</span>
+  </p>
+</section>
+
+<app-tide-line class="board" [siteId]="site().id" />
+
+<dl>
+  <div>
+    <dt>Consulta</dt>
+    <dd>{{ interval() }}</dd>
+  </div>
+  <div>
+    <dt>Última</dt>
+    <dd>{{ site().lastCheckedAt ? (site().lastCheckedAt | date: 'HH:mm:ss') : 'Ainda não houve' }}</dd>
+  </div>
+  @if (certificate(); as text) {
+    <div>
+      <dt>Certificado</dt>
+      <dd>{{ text }}</dd>
+    </div>
+  }
+  @if (site().expectedText; as text) {
+    <div>
+      <dt>Texto esperado</dt>
+      <dd>{{ text }}</dd>
+    </div>
+  }
+</dl>

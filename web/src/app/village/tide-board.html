@@ -1,0 +1,17 @@
+<h2>Tábua de marés</h2>
+<p class="legend">
+  Cada entalhe é um dia. Maré cheia é dia sem queda; quanto mais baixa a marca vermelha, mais tempo o site
+  ficou fora.
+</p>
+<ul>
+  @for (site of sites(); track site.id) {
+    <li>
+      <a routerLink="." [queryParams]="{ casa: site.id }" queryParamsHandling="merge" fragment="casa">{{
+        site.name
+      }}</a>
+      <strong>{{ site.uptime | uptime }}</strong>
+      <app-tide-days [site]="site" />
+    </li>
+  }
+</ul>
+<p class="scale" aria-hidden="true"><span>90 dias atrás</span><span>hoje</span></p>

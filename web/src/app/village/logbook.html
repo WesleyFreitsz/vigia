@@ -1,0 +1,17 @@
+<h2>Diário de bordo</h2>
+@if (incidents().length === 0) {
+  <p>{{ blank() }}</p>
+} @else {
+  <ul>
+    @for (incident of incidents(); track incident.id) {
+      <li>
+        <button type="button" [class.open]="!incident.endedAt" (click)="sheet().open(incident)">
+          <time [attr.datetime]="incident.startedAt">{{ incident.startedAt | moment }}</time>
+          <strong>{{ incident.siteName }}</strong>
+          <span>{{ incident | outage }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+}
+<app-incident-sheet />
