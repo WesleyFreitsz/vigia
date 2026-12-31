@@ -1,0 +1,26 @@
+name: Ronda
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: ronda
+
+jobs:
+  beat:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - name: Bate três vezes para confirmar na hora uma primeira falha
+        run: |
+          for turn in 1 2 3; do
+            curl --fail --silent --show-error --retry 2 --max-time 60 \
+              --request POST --header "Origin: $SITE_URL" "$SITE_URL/api/beat"
+            [ "$turn" = 3 ] || sleep 12
+          done
