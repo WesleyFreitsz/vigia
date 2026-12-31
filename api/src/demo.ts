@@ -38,7 +38,7 @@ const pastOutages: [
 
 function sample(simulation: string, from: number, count: number, stepMs: number) {
   return Array.from({ length: count }, (_, index) => {
-    const at = new Date(from + index * stepMs + ((index * 97) % 211) * 1000);
+    const at = new Date(from + index * stepMs + ((index * 97) % 149) * 1000);
     return { at, ...simulate(simulation, at) };
   }).filter(({ cause }) => cause === null);
 }
@@ -86,7 +86,7 @@ export async function ensureDemo(db: Database, now: Date): Promise<void> {
         }),
       );
       await tx.insert(checks).values(
-        sample(simulation!, now.getTime() - DAY_MS, 24 * 12, 5 * MINUTE_MS).map(
+        sample(simulation!, now.getTime() - DAY_MS, 24 * 24, 2.5 * MINUTE_MS).map(
           ({ at, durationMs, statusCode }) => ({
             siteId: id,
             checkedAt: at,
