@@ -14,8 +14,22 @@ import { carve } from './tide';
   `,
   styles: `
     :host {
+      position: relative;
       display: block;
       height: 3.5rem;
+    }
+
+    :host::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        rgb(28 8 0 / 50%),
+        transparent 26%,
+        transparent 70%,
+        rgb(255 236 196 / 16%)
+      );
+      pointer-events: none;
     }
 
     svg {

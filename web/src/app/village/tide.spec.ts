@@ -41,7 +41,7 @@ describe('linha da maré', () => {
   });
 
   it('arredonda o topo da régua e acha o ponto mais perto', () => {
-    expect([90, 212, 640, 3100].map(niceTop)).toEqual([100, 400, 800, 4000]);
+    expect([90, 212, 640, 3100].map(niceTop)).toEqual([100, 300, 800, 4000]);
     expect(nearest([tideAt(0, 1), tideAt(10, 2)], start + 6 * 60_000)?.ms).toBe(2);
   });
 });

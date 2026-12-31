@@ -26,7 +26,7 @@ export function carve(days: (number | null)[]): { grooves: string; water: string
 
 export function niceTop(highest: number): number {
   const unit = 10 ** Math.floor(Math.log10(Math.max(highest, 10)));
-  return [1, 2, 4, 5, 8, 10].map((step) => step * unit).find((top) => top >= highest) ?? 10 * unit;
+  return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].map((step) => step * unit).find((top) => top >= highest) ?? 10 * unit;
 }
 
 export interface Tide {
